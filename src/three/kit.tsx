@@ -1,0 +1,310 @@
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { Edges, Html, RoundedBox, Text, Billboard } from '@react-three/drei'
+import * as THREE from 'three'
+
+type V3 = [number, number, number]
+
+// ---------- hotspot state shared by a scene and its side panel ----------
+type StationCtx = {
+  accent: string
+  hovered: string | null
+  selected: string | null
+  setHovered: (id: string | null) => void
+  select: (id: string | null) => void
+  labels: Record<string, string>
+}
+export const StationContext = createContext<StationCtx>({
+  accent: '#3ee6ff',
+  hovered: null,
+  selected: null,
+  setHovered: () => {},
+  select: () => {},
+  labels: {},
+})
+export const useStation = () => useContext(StationContext)
+
+/** Wrap any part of a scene: hovering lifts and labels it, clicking opens its lesson. */
+export function Hotspot({
+  id,
+  children,
+  position = [0, 0, 0],
+  beacon = [0, 2, 0],
+  rotation,
+}: {
+  id: string
+  children: ReactNode
+  position?: V3
+  beacon?: V3
+  rotation?: V3
+}) {
+  const { hovered, selected, setHovered, select, labels, accent } = useStation()
+  const active = hovered === id || selected === id
+  const inner = useRef<THREE.Group>(null)
+  useFrame((_, dt) => {
+    if (!inner.current) return
+    const t = active ? 1.05 : 1
+    const s = THREE.MathUtils.damp(inner.current.scale.x, t, 10, dt)
+    inner.current.scale.setScalar(s)
+    inner.current.position.y = THREE.MathUtils.damp(inner.current.position.y, active ? 0.12 : 0, 10, dt)
+  })
+  return (
+    <group
+      position={position}
+      rotation={rotation}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation()
+        setHovered(id)
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        setHovered(null)
+        document.body.style.cursor = ''
+      }}
+      onClick={(e: ThreeEvent<MouseEvent>) => {
+        e.stopPropagation()
+        select(id)
+      }}
+    >
+      <group ref={inner}>{children}</group>
+      <Beacon position={beacon} active={active} color={accent} />
+      {(hovered === id || selected === id) && (
+        <Html position={[beacon[0], beacon[1] + 0.55, beacon[2]]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+          <div className={'tag' + (selected === id ? ' tag-sel' : '')}>{labels[id]}</div>
+        </Html>
+      )}
+    </group>
+  )
+}
+
+function Beacon({ position, active, color }: { position: V3; active: boolean; color: string }) {
+  const ref = useRef<THREE.Mesh>(null)
+  const ring = useRef<THREE.Mesh>(null)
+  const phase = useMemo(() => Math.random() * 6, [])
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime + phase
+    if (ref.current) {
+      ref.current.rotation.y = t * 1.5
+      ref.current.position.y = position[1] + Math.sin(t * 2) * 0.08
+    }
+    if (ring.current) {
+      const k = (t * 0.7) % 1
+      ring.current.scale.setScalar(0.4 + k * 1.2)
+      ;(ring.current.material as THREE.MeshBasicMaterial).opacity = (1 - k) * 0.6
+    }
+  })
+  return (
+    <group>
+      <mesh ref={ref} position={position}>
+        <octahedronGeometry args={[active ? 0.2 : 0.14]} />
+        <meshBasicMaterial color={active ? '#ffffff' : color} toneMapped={false} />
+      </mesh>
+      <mesh ref={ring} position={position} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.28, 0.34, 32]} />
+        <meshBasicMaterial color={color} transparent toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  )
+}
+
+// ---------- building blocks ----------
+export function Glow({ color, intensity = 2, opacity = 1 }: { color: string; intensity?: number; opacity?: number }) {
+  return (
+    <meshStandardMaterial
+      color={color}
+      emissive={color}
+      emissiveIntensity={intensity}
+      toneMapped={false}
+      transparent={opacity < 1}
+      opacity={opacity}
+    />
+  )
+}
+
+export function Matte({ color = '#1a2233', rough = 0.6, metal = 0.2 }: { color?: string; rough?: number; metal?: number }) {
+  return <meshStandardMaterial color={color} roughness={rough} metalness={metal} />
+}
+
+/** A dark slab with neon edges, the floor most scenes stand on. */
+export function Platform({ size = [12, 0.4, 12], color, position = [0, -0.2, 0] }: { size?: V3; color: string; position?: V3 }) {
+  return (
+    <group position={position}>
+      <mesh receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color="#0b1220" roughness={0.9} />
+        <Edges color={color} threshold={15} />
+      </mesh>
+      <gridHelper args={[Math.max(size[0], size[2]), Math.max(size[0], size[2]), color, '#16223a']} position={[0, size[1] / 2 + 0.002, 0]} scale={[size[0] / Math.max(size[0], size[2]), 1, size[2] / Math.max(size[0], size[2])]} />
+    </group>
+  )
+}
+
+export function Block({
+  size,
+  position = [0, 0, 0],
+  color = '#1b2640',
+  edge,
+  radius = 0.06,
+  rotation,
+  rough = 0.6,
+  metal = 0.2,
+}: {
+  size: V3
+  position?: V3
+  color?: string
+  edge?: string
+  radius?: number
+  rotation?: V3
+  rough?: number
+  metal?: number
+}) {
+  return (
+    <RoundedBox args={size} radius={Math.min(radius, Math.min(...size) / 2.01)} smoothness={3} position={position} rotation={rotation} castShadow receiveShadow>
+      <meshStandardMaterial color={color} roughness={rough} metalness={metal} />
+      {edge && <Edges color={edge} threshold={20} />}
+    </RoundedBox>
+  )
+}
+
+export function Sign({
+  text,
+  position,
+  size = 0.35,
+  color = '#e8f1ff',
+  rotation,
+  billboard = false,
+  anchorX = 'center',
+}: {
+  text: string
+  position: V3
+  size?: number
+  color?: string
+  rotation?: V3
+  billboard?: boolean
+  anchorX?: 'center' | 'left' | 'right'
+}) {
+  const t = (
+    <Text fontSize={size} color={color} anchorX={anchorX} anchorY="middle" outlineWidth={size * 0.04} outlineColor="#05080f">
+      {text}
+      <meshBasicMaterial color={color} toneMapped={false} />
+    </Text>
+  )
+  if (billboard)
+    return (
+      <Billboard position={position}>
+        {t}
+      </Billboard>
+    )
+  return (
+    <group position={position} rotation={rotation}>
+      {t}
+    </group>
+  )
+}
+
+/** A little person: capsule body and round head. */
+export function Person({ color = '#9fb4d9', position = [0, 0, 0], scale = 1, hat }: { color?: string; position?: V3; scale?: number; hat?: ReactNode }) {
+  return (
+    <group position={position} scale={scale}>
+      <mesh position={[0, 0.55, 0]} castShadow>
+        <capsuleGeometry args={[0.22, 0.5, 6, 12]} />
+        <Matte color={color} />
+      </mesh>
+      <mesh position={[0, 1.18, 0]} castShadow>
+        <sphereGeometry args={[0.2, 20, 20]} />
+        <Matte color="#f2d2b6" rough={0.8} metal={0} />
+      </mesh>
+      {hat}
+    </group>
+  )
+}
+
+/** Moves its children along a loop of points at a steady speed. */
+export function PathMover({
+  points,
+  speed = 1,
+  offset = 0,
+  closed = true,
+  children,
+  face = true,
+}: {
+  points: V3[]
+  speed?: number
+  offset?: number
+  closed?: boolean
+  children: ReactNode
+  face?: boolean
+}) {
+  const ref = useRef<THREE.Group>(null)
+  const curve = useMemo(() => {
+    const pts = points.map((p) => new THREE.Vector3(...p))
+    return pts.length === 2 && !closed
+      ? new THREE.LineCurve3(pts[0], pts[1])
+      : new THREE.CatmullRomCurve3(pts, closed, 'catmullrom', 0.5)
+  }, [points, closed])
+  const len = useMemo(() => curve.getLength(), [curve])
+  const tmp = useMemo(() => new THREE.Vector3(), [])
+  useFrame(({ clock }) => {
+    if (!ref.current) return
+    const u = (((clock.elapsedTime * speed) / len + offset) % 1 + 1) % 1
+    curve.getPointAt(u, ref.current.position)
+    if (face) {
+      curve.getPointAt((u + 0.002) % 1, tmp)
+      tmp.y = ref.current.position.y
+      ref.current.lookAt(tmp)
+    }
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/** Small glowing chat bubble, the reel's "green message". */
+export function MessageBubble({ color = '#22e39a', scale = 1 }: { color?: string; scale?: number }) {
+  return (
+    <group scale={scale}>
+      <RoundedBox args={[0.6, 0.38, 0.12]} radius={0.06}>
+        <Glow color={color} intensity={2.2} />
+      </RoundedBox>
+      <mesh position={[-0.18, -0.24, 0]} rotation={[0, 0, Math.PI / 4]}>
+        <boxGeometry args={[0.12, 0.12, 0.1]} />
+        <Glow color={color} intensity={2.2} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Gentle up-down bob. */
+export function Bob({ children, amp = 0.1, speed = 2, phase = 0 }: { children: ReactNode; amp?: number; speed?: number; phase?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.position.y = Math.sin(clock.elapsedTime * speed + phase) * amp
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/** Spins on Y. */
+export function Spin({ children, speed = 1 }: { children: ReactNode; speed?: number }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame((_, dt) => {
+    if (ref.current) ref.current.rotation.y += dt * speed
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/** Blinking LED. */
+export function Blink({ position, color, rate = 3, phase = 0, size = 0.05 }: { position: V3; color: string; rate?: number; phase?: number; size?: number }) {
+  const ref = useRef<THREE.MeshStandardMaterial>(null)
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.emissiveIntensity = Math.sin(clock.elapsedTime * rate + phase) > 0 ? 3 : 0.3
+  })
+  return (
+    <mesh position={position}>
+      <sphereGeometry args={[size, 8, 8]} />
+      <meshStandardMaterial ref={ref} color={color} emissive={color} toneMapped={false} />
+    </mesh>
+  )
+}
+
+export function useToggle(init = false) {
+  const [v, set] = useState(init)
+  return [v, () => set((x) => !x)] as const
+}

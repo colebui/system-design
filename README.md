@@ -1,0 +1,36 @@
+# Backend City: system design in 3D
+
+A website that teaches backend system design by following one chat message through twelve stops. Each stop is a 3D metaphor scene: hover anything with a glowing diamond to see what it is, click it to open the lesson.
+
+Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-transcript.md](docs/reel-transcript.md)), plus two bonus stops (Auth and MCP).
+
+| Stop | Concept | Scene |
+| --- | --- | --- |
+| 01 | Server | The 24/7 Kitchen (chef = app, spice jars = languages, recipe books = frameworks) |
+| 02 | API | The Drive-Thru (menu board = contract, speaker = endpoint, pickup window = response) |
+| + | Auth | The Airport Checkpoint (ID podium, boarding pass = JWT, X-ray, gates = authorization) |
+| 03 | Database | The Grand Library (shelves = tables, card catalog = indexes, ledger = transactions) |
+| 04 | Cache | The Bartender's Speed Rail (rail = Redis, cellar = database, expiry tags = TTL) |
+| 05 | WebSockets | The Pneumatic Tube (tired courier = polling, open tube = persistent connection) |
+| 06 | Message Queue | The Baggage Conveyor (check-in = producer, handlers = workers, lost & found = DLQ) |
+| 07 | Load Balancer | The Toll Plaza (control tower, booths = instances, closed booth = health check) |
+| 08 | Containers | The Shipping Port (container = Docker, crane = Kubernetes, manifest = desired state) |
+| 09 | Architecture | Castle vs Village (monolith vs microservices, roads = network calls) |
+| 10 | Observability | Mission Control (gauges = metrics, printer = logs, beam = traces, siren = alerts) |
+| + | MCP | The Universal Power Strip (robot = host, plug = client, sockets = servers) |
+
+## Run
+
+```
+npm install
+npm run dev
+```
+
+Stack: Vite, React, TypeScript, three.js via react-three-fiber, drei and postprocessing. Every model is built from code (no downloaded assets).
+
+## Where things live
+
+- `src/data/stations.ts` all lesson text, hotspot by hotspot
+- `src/scenes/*Scene.tsx` one 3D scene per stop; wrap any part in `<Hotspot id="...">` to make it teachable
+- `src/three/kit.tsx` shared pieces (Hotspot, Platform, Person, PathMover, glow materials)
+- `src/three/Stage.tsx` the canvas, lights, camera and bloom
