@@ -17,6 +17,7 @@ Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-tran
 | 08 | Containers | The Shipping Port (container = Docker, crane = Kubernetes, manifest = desired state) |
 | 09 | Architecture | Castle vs Village (monolith vs microservices, roads = network calls) |
 | 10 | Observability | Mission Control (gauges = metrics, printer = logs, beam = traces, siren = alerts) |
+| + | 7 Levels of Scale | The Growing City: one scene that grows level by level, from one server to a separate database, load balancer, cache, queue, CDN, then replicas and shards ([second reel](docs/reel-7-levels-transcript.md)) |
 | + | MCP | The Universal Power Strip (robot = host, plug = client, sockets = servers) |
 
 ## Run
@@ -24,6 +25,12 @@ Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-tran
 ```
 npm install
 npm run dev
+```
+
+Models: `tools/models.py` builds the detailed props (people, chef, car, server rack, robots, ship, containers, castle, bottles) in Blender 5.2 and exports GLBs to `public/models`:
+
+```
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" --background --python tools/models.py -- public/models
 ```
 
 Stack: Vite, React, TypeScript, three.js via react-three-fiber, drei and postprocessing. Every model is built from code (no downloaded assets).

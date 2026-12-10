@@ -9,6 +9,9 @@ export type Hotspot = {
   metaphor: string // what it is in the scene
   body: string // the lesson
   code?: string // optional real-world snippet
+  level?: number // for a levels station: the level this part belongs to
+  problem?: string // for a levels station: what breaks next, fixed by the following level
+  link?: string // id of another stop that goes deeper
 }
 
 export type Station = {
@@ -23,6 +26,7 @@ export type Station = {
   takeaway: string
   camera: [number, number, number]
   hotspots: Hotspot[]
+  levels?: string[] // a levels station grows its scene one level at a time
 }
 
 export const stations: Station[] = [
@@ -646,6 +650,106 @@ export const stations: Station[] = [
         metaphor: 'The siren',
         title: 'Alerts and SLOs',
         body: 'You set a goal (an SLO), say "99.9% of sends succeed within 300 ms". When the numbers break it, the siren goes off and pages the on-call engineer, ideally before users tweet about it.',
+      },
+    ],
+  },
+  {
+    id: 'scaling',
+    num: '+',
+    name: '7 Levels of Scale',
+    scene: 'The Growing City',
+    accent: '#8cff5a',
+    tagline: 'From one server to millions of users, one problem at a time.',
+    intro:
+      'Your app starts on one machine. Every level adds exactly one new piece, and only because the previous setup broke. Step through the levels and watch the city grow, then notice what you did NOT need on day one.',
+    reel: 'Each level introduces a new component to solve a problem the previous architecture couldn\'t handle.',
+    takeaway: 'You don\'t build all seven on day one. Build the simplest system that works, and add complexity only when a real problem demands it.',
+    camera: [1, 11, 13],
+    levels: ['One server', 'Separate database', 'Load balancer', 'Cache', 'Queue', 'CDN', 'Replicas & shards'],
+    hotspots: [
+      {
+        id: 'l1',
+        level: 1,
+        label: 'Level 1 · One server',
+        metaphor: 'The lone tower',
+        title: 'One server does everything',
+        body: 'Your code, your database and your uploaded files all live on one machine. It is cheap, simple and perfectly fine for your first users. Most apps should start exactly here.',
+        problem: 'When the app gets busy, your code and your database fight over the same CPU and memory.',
+        link: 'server',
+      },
+      {
+        id: 'l2',
+        level: 2,
+        label: 'Level 2 · Database split',
+        metaphor: 'The vault moves out',
+        title: 'Give the database its own machine',
+        body: 'Move the database to a separate server. Now the app and the database each get a whole machine, you can size them differently (databases love memory and fast disks), and the app talks to it over the network.',
+        problem: 'One app server can only answer so many people at once.',
+        link: 'database',
+      },
+      {
+        id: 'l3',
+        level: 3,
+        label: 'Level 3 · Load balancer',
+        metaphor: 'The gatekeeper',
+        title: 'Five copies behind a load balancer',
+        body: 'Run five identical copies of the app. One box in front, the load balancer, sends each request to whichever copy is free. Lose one copy and the other four keep going.',
+        problem: 'Now all five copies hammer the same database.',
+        link: 'loadbalancer',
+      },
+      {
+        id: 'l4',
+        level: 4,
+        label: 'Level 4 · Cache',
+        metaphor: 'The red memory cube',
+        title: 'A cache, the level that saves most apps',
+        body: 'Most people ask for the same things: the homepage, the top 10 list. Keep those answers in memory in something like Redis. Memory answers in under a millisecond and the database barely notices the crowd.',
+        problem: 'Some jobs are slow (sending an email, resizing a photo) and the user waits for them.',
+        link: 'cache',
+      },
+      {
+        id: 'l5',
+        level: 5,
+        label: 'Level 5 · Queue',
+        metaphor: 'The conveyor and its worker',
+        title: 'A queue for slow work',
+        body: 'The app drops a note in a queue ("resize photo 881") and answers the user right away. A worker in the back picks notes off the queue and does the slow part at its own pace.',
+        problem: 'Your server is in Virginia and your user is in Tokyo: every image crosses an ocean, and that is slow.',
+        link: 'queue',
+      },
+      {
+        id: 'l6',
+        level: 6,
+        label: 'Level 6 · CDN',
+        metaphor: 'The globe of outposts',
+        title: 'CDN: copies near every user',
+        body: 'A content delivery network (Cloudflare, CloudFront, Akamai) keeps copies of your images, videos and scripts in hundreds of cities, called edge locations. A user in Tokyo downloads from Tokyo instead of Virginia, so a round trip of roughly 150 ms becomes a few ms. Your servers stop serving those files at all.',
+        code: 'Cache-Control: public, max-age=31536000, immutable\n// the edge may keep this file for a year',
+        problem: 'The database runs out of room, and out of breath.',
+      },
+      {
+        id: 'l7r',
+        level: 7,
+        label: 'Level 7 · Replicas',
+        metaphor: 'The mirror vaults',
+        title: 'Read replicas',
+        body: 'Keep copies of the database that handle all the reads while one main database (the primary) takes every write and streams the changes to them. Reads are usually most of the traffic, so this goes far. The catch: a replica can lag a moment behind, so a user may not see their own write instantly unless you read it from the primary.',
+      },
+      {
+        id: 'l7s',
+        level: 7,
+        label: 'Level 7 · Shards',
+        metaphor: 'The split vault',
+        title: 'Sharding: split the data itself',
+        body: 'When even one primary cannot hold or write it all, split the data. Users A to M live on one machine, N to Z on another. Every request is routed by its shard key, and no single machine holds everything. The cost: queries across shards get hard, and choosing a key that spreads load evenly matters (many names start with S).',
+        code: 'shard = hash(user_id) % 2   // more even than A-M / N-Z',
+      },
+      {
+        id: 'users',
+        label: 'Users',
+        metaphor: 'The crowd',
+        title: 'The crowd keeps growing',
+        body: 'Ten users, then a thousand, then a million. Every level exists because of this crowd, and only once it gets big enough to break the level before. Interviewers love asking "and what breaks next?"',
       },
     ],
   },

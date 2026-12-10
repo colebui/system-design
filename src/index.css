@@ -440,3 +440,67 @@ pre {
     display: none;
   }
 }
+
+/* ---------------- levels station ---------------- */
+.levels {
+  margin-top: 16px;
+}
+.level-row {
+  display: flex;
+  gap: 6px;
+}
+.lvl {
+  flex: 1;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.02);
+}
+.lvl.past {
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.lvl.on {
+  background: var(--c);
+  color: #04070d;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 50%, transparent);
+}
+.lvl.play {
+  flex: 1.3;
+  border-color: var(--c);
+  color: var(--c);
+}
+.level-name {
+  margin-top: 8px;
+  font-weight: 600;
+  color: var(--c);
+}
+.problem {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 92, 110, 0.08);
+  border: 1px solid rgba(255, 92, 110, 0.35);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.problem b {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #ff7a8a;
+  margin-bottom: 3px;
+}
+.deeper {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c);
+  padding: 0;
+}
+.deeper:hover {
+  text-decoration: underline;
+}

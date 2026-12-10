@@ -16,6 +16,7 @@ const scenes: Record<string, LazyExoticComponent<ComponentType>> = {
   containers: lazy(() => import('./scenes/ContainersScene')),
   architecture: lazy(() => import('./scenes/ArchitectureScene')),
   observability: lazy(() => import('./scenes/ObservabilityScene')),
+  scaling: lazy(() => import('./scenes/ScalingScene')),
   mcp: lazy(() => import('./scenes/McpScene')),
 }
 
@@ -45,7 +46,7 @@ function Landing() {
   const labels = useMemo(() => Object.fromEntries(stations.map((s) => [s.id, `${s.num === '+' ? 'Bonus' : s.num} · ${s.name}: ${s.scene}`])), [])
   return (
     <div className="page">
-      <StationContext.Provider value={{ accent: '#22e39a', hovered, selected: null, setHovered, select: (id) => id && go(id), labels }}>
+      <StationContext.Provider value={{ accent: '#22e39a', hovered, selected: null, setHovered, select: (id) => id && go(id), labels, level: 99 }}>
         <Stage camera={[0, 12, 16]} accent="#22e39a" autoRotate>
           <JourneyScene />
         </Stage>
@@ -94,6 +95,26 @@ function Landing() {
 function StationView({ station, index }: { station: Station; index: number }) {
   const [hovered, setHovered] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  const [level, setLevel] = useState(1)
+  const [playing, setPlaying] = useState(false)
+  const levels = station.levels
+  const select = (id: string | null) => {
+    setSelected(id)
+    const h = station.hotspots.find((x) => x.id === id)
+    if (h?.level) setLevel(h.level)
+  }
+  const goLevel = (n: number) => {
+    setLevel(n)
+    setSelected(station.hotspots.find((h) => h.level === n)?.id ?? null)
+  }
+  useEffect(() => {
+    if (!playing || !levels) return
+    const t = setTimeout(() => {
+      if (level >= levels.length) setPlaying(false)
+      else goLevel(level + 1)
+    }, 3800)
+    return () => clearTimeout(t)
+  })
   const labels = useMemo(() => Object.fromEntries(station.hotspots.map((h) => [h.id, h.label])), [station])
   const Scene = scenes[station.id]
   const prev = stations[index - 1]
@@ -113,7 +134,7 @@ function StationView({ station, index }: { station: Station; index: number }) {
 
   return (
     <div className="page station" style={{ ['--c' as string]: station.accent }}>
-      <StationContext.Provider value={{ accent: station.accent, hovered, selected, setHovered, select: setSelected, labels }}>
+      <StationContext.Provider value={{ accent: station.accent, hovered, selected, setHovered, select, labels, level: levels ? level : 99 }}>
         <Stage camera={station.camera} accent={station.accent} onMiss={() => setSelected(null)}>
           <Suspense fallback={null}>
             <Scene />
@@ -144,6 +165,24 @@ function StationView({ station, index }: { station: Station; index: number }) {
           </div>
           <p className="tagline">{station.tagline}</p>
 
+          {levels && (
+            <div className="levels">
+              <div className="level-row">
+                {levels.map((name, i) => (
+                  <button key={name} title={name} className={'lvl' + (i + 1 === level ? ' on' : i + 1 < level ? ' past' : '')} onClick={() => { setPlaying(false); goLevel(i + 1) }}>
+                    {i + 1}
+                  </button>
+                ))}
+                <button className="lvl play" onClick={() => { if (!playing && level >= levels.length) goLevel(1); setPlaying(!playing) }}>
+                  {playing ? '❚❚' : '▶'}
+                </button>
+              </div>
+              <div className="level-name">
+                Level {level}: {levels[level - 1]}
+              </div>
+            </div>
+          )}
+
           {sel ? (
             <div className="lesson" key={sel.id}>
               <button className="back" onClick={() => setSelected(null)}>
@@ -153,6 +192,17 @@ function StationView({ station, index }: { station: Station; index: number }) {
               <h3>{sel.title}</h3>
               <p>{sel.body}</p>
               {sel.code && <pre>{sel.code}</pre>}
+              {sel.problem && (
+                <div className="problem">
+                  <b>What breaks next</b>
+                  {sel.problem}
+                </div>
+              )}
+              {sel.link && (
+                <button className="deeper" onClick={() => go(sel.link!)}>
+                  Go deeper: the {stations.find((x) => x.id === sel.link)?.name} stop →
+                </button>
+              )}
             </div>
           ) : (
             <div className="lesson">
@@ -175,7 +225,7 @@ function StationView({ station, index }: { station: Station; index: number }) {
                 className={'part' + (selected === h.id ? ' sel' : '') + (hovered === h.id ? ' hot' : '') + (seen.has(h.id) ? ' seen' : '')}
                 onMouseEnter={() => setHovered(h.id)}
                 onMouseLeave={() => setHovered(null)}
-                onClick={() => setSelected(h.id)}
+                onClick={() => select(h.id)}
               >
                 <span className="part-label">{h.label}</span>
                 <span className="part-meta">{h.metaphor}</span>

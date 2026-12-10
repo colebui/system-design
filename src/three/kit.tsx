@@ -13,6 +13,7 @@ type StationCtx = {
   setHovered: (id: string | null) => void
   select: (id: string | null) => void
   labels: Record<string, string>
+  level: number
 }
 export const StationContext = createContext<StationCtx>({
   accent: '#3ee6ff',
@@ -21,6 +22,7 @@ export const StationContext = createContext<StationCtx>({
   setHovered: () => {},
   select: () => {},
   labels: {},
+  level: 99,
 })
 export const useStation = () => useContext(StationContext)
 
