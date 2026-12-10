@@ -1,37 +1,22 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Bob, Glow, Hotspot, Matte, Platform, Sign } from '../three/kit'
+import { Block, Bob, Glow, Hotspot, Matte, Model, Platform, Sign } from '../three/kit'
 
 const A = '#3d9bff'
 const boxColors = ['#3d9bff', '#ff8a3d', '#22e39a', '#ff5c8a', '#ffd23e', '#c58bff']
 
 function Container({ color, position, rotation }: { color: string; position: [number, number, number]; rotation?: [number, number, number] }) {
-  return (
-    <group position={position} rotation={rotation}>
-      <Block size={[1.4, 0.6, 0.6]} color={color} radius={0.03} metal={0.4} rough={0.5} />
-      {[-0.45, -0.15, 0.15, 0.45].map((x) => (
-        <mesh key={x} position={[x, 0, 0.305]}>
-          <boxGeometry args={[0.05, 0.5, 0.01]} />
-          <meshStandardMaterial color="#000" transparent opacity={0.25} />
-        </mesh>
-      ))}
-    </group>
-  )
+  return <Model name="container" tint={color} position={position} rotation={rotation} />
 }
 
 function Ship({ position, stacks }: { position: [number, number, number]; stacks: number[][] }) {
   return (
     <Bob amp={0.06} speed={1.2} phase={position[0]}>
       <group position={position}>
-        <Block size={[4.4, 0.9, 1.9]} position={[0, 0.2, 0]} color="#1b2640" edge={A} />
-        <Block size={[0.7, 1.2, 1.4]} position={[-1.9, 1.2, 0]} color="#e8ecf4" />
-        <mesh position={[-1.9, 1.5, 0.71]}>
-          <planeGeometry args={[0.5, 0.2]} />
-          <Glow color={A} intensity={1.5} />
-        </mesh>
+        <Model name="ship" />
         {stacks.map((col, i) =>
-          col.map((c, j) => <Container key={`${i}${j}`} color={boxColors[c]} position={[-0.8 + i * 1.5, 0.95 + j * 0.62, 0]} />),
+          col.map((c, j) => <Container key={`${i}${j}`} color={boxColors[c]} position={[-0.8 + i * 1.5, 1.04 + j * 0.62, 0]} />),
         )}
       </group>
     </Bob>

@@ -1,36 +1,12 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Bob, Glow, Hotspot, Matte, MessageBubble, Platform, Sign } from '../three/kit'
+import { Block, Bob, Glow, Hotspot, Matte, MessageBubble, Model, Platform, Sign } from '../three/kit'
 
 const A = '#3ee6ff'
 
-function CarBody({ color = '#22e39a' }: { color?: string }) {
-  return (
-    <group>
-      <Block size={[1.8, 0.5, 0.95]} position={[0, 0.4, 0]} color={color} metal={0.5} rough={0.3} />
-      <Block size={[1, 0.45, 0.85]} position={[-0.15, 0.85, 0]} color="#0e1a2a" metal={0.7} rough={0.1} />
-      {[
-        [0.6, 0.45],
-        [-0.6, 0.45],
-        [0.6, -0.45],
-        [-0.6, -0.45],
-      ].map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.18, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.18, 0.18, 0.12, 16]} />
-          <Matte color="#111" />
-        </mesh>
-      ))}
-      <mesh position={[0.91, 0.45, 0.3]}>
-        <boxGeometry args={[0.02, 0.1, 0.2]} />
-        <Glow color="#fff7c0" intensity={4} />
-      </mesh>
-      <mesh position={[0.91, 0.45, -0.3]}>
-        <boxGeometry args={[0.02, 0.1, 0.2]} />
-        <Glow color="#fff7c0" intensity={4} />
-      </mesh>
-    </group>
-  )
+function CarBody() {
+  return <Model name="car" tint="#22e39a" />
 }
 
 /** Car drives the lane, stops at the speaker, then at the window, then leaves. */

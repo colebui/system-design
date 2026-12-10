@@ -1,23 +1,12 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Glow, Hotspot, Matte, Person, Platform, Sign } from '../three/kit'
+import { Block, Glow, Hotspot, Matte, Model, Person, Platform, Sign } from '../three/kit'
 
 const A = '#ff4d4d'
 
 function Bottle({ color, x, stale = false }: { color: string; x: number; stale?: boolean }) {
-  return (
-    <group position={[x, 0, 0]}>
-      <mesh position={[0, 0.3, 0]}>
-        <cylinderGeometry args={[0.12, 0.12, 0.5, 14]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={stale ? 0.15 : 1.1} toneMapped={false} transparent opacity={stale ? 0.5 : 0.95} />
-      </mesh>
-      <mesh position={[0, 0.65, 0]}>
-        <cylinderGeometry args={[0.04, 0.09, 0.25, 10]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={stale ? 0.1 : 0.8} toneMapped={false} />
-      </mesh>
-    </group>
-  )
+  return <Model name="bottle" tint={color} opacity={stale ? 0.45 : undefined} position={[x, 0.04, 0]} scale={0.85} />
 }
 
 function Needle() {

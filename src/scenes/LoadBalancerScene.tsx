@@ -1,22 +1,13 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Blink, Glow, Hotspot, Matte, Platform, Sign, Spin } from '../three/kit'
+import { Block, Blink, Glow, Hotspot, Matte, Model, Platform, Sign, Spin } from '../three/kit'
 
 const A = '#ffd23e'
 const lanes = [-3, -1, 1, 3] // z of each booth lane; lane 3 (z=3) is unhealthy
 
 function Car({ color }: { color: string }) {
-  return (
-    <group>
-      <Block size={[1.1, 0.38, 0.62]} position={[0, 0.3, 0]} color={color} metal={0.5} rough={0.3} />
-      <Block size={[0.6, 0.3, 0.55]} position={[-0.1, 0.6, 0]} color="#0e1a2a" metal={0.7} rough={0.1} />
-      <mesh position={[0.56, 0.32, 0]}>
-        <boxGeometry args={[0.02, 0.08, 0.45]} />
-        <Glow color="#fff7c0" intensity={4} />
-      </mesh>
-    </group>
-  )
+  return <Model name="car" tint={color} scale={0.62} />
 }
 
 /** Cars come from the left on one road, then get waved round-robin into healthy lanes. */

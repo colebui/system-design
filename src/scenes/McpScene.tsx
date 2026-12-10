@@ -1,47 +1,18 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Bob, Glow, Hotspot, Matte, Platform, Sign } from '../three/kit'
+import { Block, Bob, Glow, Hotspot, Matte, Model, Platform, Sign } from '../three/kit'
 
 const A = '#ffa3f5'
 
 function Robot() {
-  const eye = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => {
-    if (eye.current) eye.current.scale.y = Math.sin(clock.elapsedTime * 0.9) > 0.97 ? 0.1 : 1
-  })
   return (
-    <group>
-      <mesh position={[0, 0.8, 0]}>
-        <capsuleGeometry args={[0.55, 0.7, 8, 16]} />
-        <Matte color="#e8ecf4" metal={0.4} rough={0.25} />
-      </mesh>
-      <group position={[0, 2.1, 0]}>
-        <Block size={[1.3, 0.9, 0.9]} color="#e8ecf4" radius={0.25} metal={0.4} rough={0.25} />
-        <mesh position={[0, 0, 0.46]}>
-          <planeGeometry args={[1, 0.55]} />
-          <Matte color="#0a0f1a" />
-        </mesh>
-        <group ref={eye} position={[0, 0, 0.47]}>
-          <mesh position={[-0.22, 0, 0]}>
-            <circleGeometry args={[0.09, 16]} />
-            <Glow color={A} intensity={3} />
-          </mesh>
-          <mesh position={[0.22, 0, 0]}>
-            <circleGeometry args={[0.09, 16]} />
-            <Glow color={A} intensity={3} />
-          </mesh>
-        </group>
-        <mesh position={[0, 0.6, 0]}>
-          <cylinderGeometry args={[0.03, 0.03, 0.35, 6]} />
-          <Matte color="#999" />
-        </mesh>
-        <mesh position={[0, 0.82, 0]}>
-          <sphereGeometry args={[0.09, 12, 12]} />
-          <Glow color={A} intensity={3} />
-        </mesh>
-      </group>
-    </group>
+    <Model
+      name="robot"
+      animate={(root, t) => {
+        root.position.y = Math.sin(t * 1.6) * 0.06
+      }}
+    />
   )
 }
 

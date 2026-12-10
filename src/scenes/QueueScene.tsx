@@ -1,37 +1,21 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Glow, Hotspot, Matte, PathMover, Person, Platform, Sign } from '../three/kit'
+import { Block, Glow, Hotspot, Matte, Model, PathMover, Person, Platform, Sign } from '../three/kit'
 
 const A = '#ff8a3d'
 const bagColors = ['#3d6bff', '#22e39a', '#ff5c8a', '#ffd23e', '#c58bff', '#3ee6ff']
 
 function Robot({ phase }: { phase: number }) {
-  const arm = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => {
-    if (arm.current) arm.current.rotation.x = Math.sin(clock.elapsedTime * 3 + phase) * 0.7 - 0.4
-  })
   return (
-    <group>
-      <mesh position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.35, 0.45, 1, 16]} />
-        <Matte color="#d9dee8" metal={0.5} rough={0.3} />
-      </mesh>
-      <mesh position={[0, 1.2, 0]}>
-        <boxGeometry args={[0.6, 0.45, 0.5]} />
-        <Matte color="#e8ecf4" metal={0.3} rough={0.3} />
-      </mesh>
-      <mesh position={[0, 1.22, 0.26]}>
-        <boxGeometry args={[0.4, 0.1, 0.02]} />
-        <Glow color={A} intensity={2.5} />
-      </mesh>
-      <group ref={arm} position={[0.4, 1, 0]}>
-        <mesh position={[0, 0, 0.35]} rotation={[Math.PI / 2, 0, 0]}>
-          <capsuleGeometry args={[0.06, 0.6, 4, 8]} />
-          <Matte color="#9aa4b8" metal={0.8} />
-        </mesh>
-      </group>
-    </group>
+    <Model
+      name="worker"
+      scale={1.15}
+      animate={(root, t) => {
+        const arm = root.getObjectByName('Arm')
+        if (arm) arm.rotation.x = Math.sin(t * 3 + phase) * 0.5 - 0.2
+      }}
+    />
   )
 }
 

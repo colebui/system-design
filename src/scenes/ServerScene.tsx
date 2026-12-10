@@ -1,51 +1,13 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Blink, Block, Bob, Glow, Hotspot, Matte, PathMover, Person, Platform, Sign } from '../three/kit'
+import { Block, Bob, Glow, Hotspot, Model, PathMover, Platform, Sign } from '../three/kit'
 
 const A = '#ffb547'
 
 function Chef() {
-  const arm = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => {
-    if (arm.current) arm.current.rotation.z = Math.sin(clock.elapsedTime * 6) * 0.5 - 0.6
-  })
-  return (
-    <group>
-      <Person
-        color="#f4f4f8"
-        hat={
-          <group position={[0, 1.42, 0]}>
-            <mesh>
-              <cylinderGeometry args={[0.17, 0.17, 0.2, 16]} />
-              <Matte color="#ffffff" />
-            </mesh>
-            <mesh position={[0, 0.16, 0]}>
-              <sphereGeometry args={[0.24, 16, 16]} />
-              <Matte color="#ffffff" />
-            </mesh>
-          </group>
-        }
-      />
-      <group ref={arm} position={[0.25, 0.85, 0.05]}>
-        <mesh position={[0.25, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <capsuleGeometry args={[0.06, 0.4, 4, 8]} />
-          <Matte color="#f4f4f8" />
-        </mesh>
-        {/* pan */}
-        <group position={[0.55, 0, 0.1]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.22, 0.18, 0.06, 20]} />
-            <Matte color="#333" metal={0.8} rough={0.3} />
-          </mesh>
-          <mesh position={[0, 0, 0.08]}>
-            <sphereGeometry args={[0.08, 8, 8]} />
-            <Glow color={A} intensity={3} />
-          </mesh>
-        </group>
-      </group>
-    </group>
-  )
+  return <Model name="chef" animate={(root, t) => {
+    const arm = root.getObjectByName('ArmR')
+    if (arm) arm.rotation.z = Math.sin(t * 6) * 0.22
+  }} />
 }
 
 export default function ServerScene() {
@@ -63,23 +25,12 @@ export default function ServerScene() {
 
       {/* the machine: oven-rack server */}
       <Hotspot id="oven" position={[-4.2, 0, -3.6]} beacon={[0, 3.6, 0]}>
-        <Block size={[2, 3.2, 1.2]} position={[0, 1.6, 0]} color="#151d2e" edge={A} metal={0.6} rough={0.3} />
-        {Array.from({ length: 7 }).map((_, i) => (
-          <group key={i} position={[0, 0.45 + i * 0.4, 0.61]}>
-            <mesh>
-              <boxGeometry args={[1.7, 0.28, 0.02]} />
-              <Matte color="#0a101c" />
-            </mesh>
-            {[0, 1, 2].map((j) => (
-              <Blink key={j} position={[-0.7 + j * 0.15, 0, 0.03]} color={j === 2 ? A : '#22e39a'} rate={2 + i + j} phase={i * j} />
-            ))}
-          </group>
-        ))}
+        <Model name="rack" />
       </Hotspot>
 
       {/* the chef = the app */}
       <Hotspot id="chef" position={[-0.5, 0, -0.6]} beacon={[0, 2.9, 0]}>
-        <group scale={1.3}>
+        <group scale={1.15}>
           <Chef />
         </group>
       </Hotspot>

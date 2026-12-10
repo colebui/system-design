@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Edges, Html, RoundedBox, Text, Billboard } from '@react-three/drei'
+import { Edges, Html, RoundedBox, Text, Billboard, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 
 type V3 = [number, number, number]
@@ -202,18 +202,64 @@ export function Sign({
   )
 }
 
-/** A little person: capsule body and round head. */
+/** A Blender-built model from public/models. `tint` recolors its "Tint" material;
+ *  `animate` runs every frame with the model's root so named parts can move. */
+export function Model({
+  name,
+  tint,
+  opacity,
+  position,
+  rotation,
+  scale,
+  animate,
+}: {
+  name: string
+  tint?: string
+  opacity?: number
+  position?: V3
+  rotation?: V3
+  scale?: number | V3
+  animate?: (root: THREE.Object3D, t: number) => void
+}) {
+  const { scene } = useGLTF(`/models/${name}.glb`)
+  const root = useMemo(() => {
+    const c = scene.clone(true)
+    c.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      m.castShadow = true
+      m.receiveShadow = true
+      const mat = m.material as THREE.MeshStandardMaterial
+      if (mat.name.startsWith('Tint') && (tint || opacity !== undefined)) {
+        const t = mat.clone()
+        if (tint) {
+          t.color.set(tint)
+          if (t.emissiveIntensity > 0 && t.emissive.getHex() !== 0) t.emissive.set(tint)
+        }
+        if (opacity !== undefined) {
+          t.transparent = true
+          t.opacity = opacity
+          t.emissiveIntensity *= opacity * 0.3
+        }
+        m.material = t
+      }
+    })
+    return c
+  }, [scene, tint, opacity])
+  useFrame(({ clock }) => {
+    if (animate) animate(root, clock.elapsedTime)
+  })
+  return <primitive object={root} position={position} rotation={rotation} scale={scale} />
+}
+
+export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle']
+MODELS.forEach((n) => useGLTF.preload(`/models/${n}.glb`))
+
+/** A little person (Blender model), shirt colored by `color`. */
 export function Person({ color = '#9fb4d9', position = [0, 0, 0], scale = 1, hat }: { color?: string; position?: V3; scale?: number; hat?: ReactNode }) {
   return (
     <group position={position} scale={scale}>
-      <mesh position={[0, 0.55, 0]} castShadow>
-        <capsuleGeometry args={[0.22, 0.5, 6, 12]} />
-        <Matte color={color} />
-      </mesh>
-      <mesh position={[0, 1.18, 0]} castShadow>
-        <sphereGeometry args={[0.2, 20, 20]} />
-        <Matte color="#f2d2b6" rough={0.8} metal={0} />
-      </mesh>
+      <Model name="person" tint={color} />
       {hat}
     </group>
   )

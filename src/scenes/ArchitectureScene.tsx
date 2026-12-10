@@ -1,24 +1,9 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Block, Glow, Hotspot, Matte, PathMover, Platform, Sign } from '../three/kit'
+import { Block, Glow, Hotspot, Matte, Model, PathMover, Platform, Sign } from '../three/kit'
 
 const A = '#c58bff'
-
-function Tower({ position, h = 3 }: { position: [number, number, number]; h?: number }) {
-  return (
-    <group position={position}>
-      <mesh position={[0, h / 2, 0]}>
-        <cylinderGeometry args={[0.55, 0.6, h, 16]} />
-        <Matte color="#3a3550" />
-      </mesh>
-      <mesh position={[0, h + 0.55, 0]}>
-        <coneGeometry args={[0.75, 1.1, 16]} />
-        <Glow color={A} intensity={0.8} />
-      </mesh>
-    </group>
-  )
-}
 
 function House({ position, label, color }: { position: [number, number, number]; label: string; color: string }) {
   return (
@@ -96,19 +81,9 @@ export default function ArchitectureScene() {
       <Sign text="MICROSERVICES" position={[4.5, 0.05, 4.4]} rotation={[-Math.PI / 2, 0, 0]} size={0.5} color={A} />
 
       {/* the castle */}
-      <Hotspot id="castle" position={[-4.5, 0, -0.6]} beacon={[0, 5.4, 0]}>
-        <Block size={[3.6, 2.6, 2.6]} position={[0, 1.3, 0]} color="#302c48" edge="#3ee6ff" />
-        <Tower position={[-1.8, 0, -1.3]} />
-        <Tower position={[1.8, 0, -1.3]} />
-        <Tower position={[-1.8, 0, 1.3]} />
-        <Tower position={[1.8, 0, 1.3]} />
-        <Tower position={[0, 0, 0]} h={3.8} />
-        {/* gate */}
-        <mesh position={[0, 0.7, 1.31]}>
-          <planeGeometry args={[0.9, 1.4]} />
-          <Glow color="#3ee6ff" intensity={1.2} />
-        </mesh>
-        <Sign text="auth · messaging · notifications · payments" position={[0, 2.95, 1.4]} size={0.15} color="#e8f1ff" />
+      <Hotspot id="castle" position={[-4.5, 0, -0.6]} beacon={[0, 5.9, 0.25]}>
+        <Model name="castle" />
+        <Sign text="auth · messaging · notifications · payments" position={[0, 2.35, 1.6]} size={0.15} color="#e8f1ff" />
       </Hotspot>
 
       {/* the village */}
