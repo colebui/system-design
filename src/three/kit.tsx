@@ -254,7 +254,7 @@ export function Model({
   return <primitive object={root} position={position} rotation={rotation} scale={scale} />
 }
 
-export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle', 'lockers', 'press']
+export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle', 'lockers', 'press', 'diner', 'drivethru', 'scanner', 'library', 'tube', 'conveyor', 'tollbooth', 'mission', 'city', 'powerstrip']
 MODELS.forEach((n) => useGLTF.preload(`/models/${n}.glb`))
 
 /** A little person (Blender model), shirt colored by `color`. */

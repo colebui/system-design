@@ -591,6 +591,219 @@ def press(c):
     return {"Press": join(parts, "Press")}
 
 
+# ---------------------------------------------------------------- roadmap landmarks
+# Small dioramas, about 2 x 2 footprint, one per stop on the landing roadmap.
+# Glowing trim is "Tint" so the site paints it in the stop's accent.
+def _trim():
+    return mat("Tint", "#ffffff", emit=3)
+
+
+def _windows(parts, x0, x1, y, z0, z1, nx, nz, m, w=0.12, h=0.16):
+    for i in range(nx):
+        for j in range(nz):
+            x = x0 + (x1 - x0) * (i + 0.5) / nx
+            z = z0 + (z1 - z0) * (j + 0.5) / nz
+            parts.append(box((w, 0.03, h), (x, y, z), m, bevel=0.0))
+
+
+def diner(c):
+    """The 24/7 kitchen: a little diner with an OPEN sign, chimney smoke and a serving hatch."""
+    wall = mat("DinerWall", "#2a3148", rough=0.6)
+    roof = mat("DinerRoof", "#151a28", rough=0.5)
+    warm = mat("Warm", "#ffcf7a", emit=3)
+    t = _trim()
+    parts = [box((1.9, 1.3, 1.0), (0, 0, 0.5), wall, bevel=0.05)]
+    parts.append(box((2.1, 1.5, 0.12), (0, 0, 1.06), roof, bevel=0.04))
+    parts.append(box((2.0, 0.04, 0.06), (0, -0.67, 0.98), t, bevel=0))
+    _windows(parts, -0.85, 0.15, -0.66, 0.35, 0.8, 3, 1, warm, w=0.24, h=0.3)
+    parts.append(box((0.5, 0.05, 0.7), (0.55, -0.66, 0.35), c["black"], bevel=0.02))
+    parts.append(box((0.6, 0.25, 0.05), (0.55, -0.78, 0.74), roof, bevel=0.01))
+    parts.append(cyl(0.14, 0.7, (-0.6, 0.3, 1.4), c["metal"], verts=16))
+    for k, z in enumerate((1.95, 2.25, 2.5)):
+        parts.append(ball(0.12 + k * 0.04, (-0.6 + k * 0.08, 0.3, z), mat("Smoke", "#9aa4b8", rough=1)))
+    parts.append(box((0.9, 0.08, 0.3), (0, -0.4, 1.35), c["black"], bevel=0.02))
+    parts.append(box((0.8, 0.02, 0.2), (0, -0.45, 1.35), t, bevel=0))
+    parts.append(cyl(0.02, 0.25, (-0.35, -0.4, 1.17), c["metal"], verts=6))
+    parts.append(cyl(0.02, 0.25, (0.35, -0.4, 1.17), c["metal"], verts=6))
+    return {"Diner": join(parts, "Diner")}
+
+
+def drivethru(c):
+    """The drive-thru: a kiosk with a pickup window, a lit menu board and lane arrows."""
+    wall = mat("KioskWall", "#22304a", rough=0.6)
+    t = _trim()
+    menu = mat("Menu", "#f4f5f8", emit=1.2)
+    parts = [box((1.2, 1.0, 1.1), (0.3, 0.2, 0.55), wall, bevel=0.05)]
+    parts.append(box((1.4, 1.2, 0.1), (0.3, 0.2, 1.15), c["black"], bevel=0.03))
+    parts.append(box((1.45, 0.04, 0.08), (0.3, -0.42, 1.08), t, bevel=0))
+    parts.append(box((0.05, 0.5, 0.45), (-0.31, 0.1, 0.7), c["glass"], bevel=0.01))
+    parts.append(box((0.3, 0.4, 0.05), (-0.42, 0.1, 0.48), c["metal"], bevel=0.01))
+    parts.append(cyl(0.04, 0.9, (-0.6, -0.7, 0.45), c["dark"], verts=8))
+    parts.append(box((0.55, 0.08, 0.7), (-0.6, -0.7, 1.15), c["black"], bevel=0.03))
+    parts.append(box((0.47, 0.02, 0.6), (-0.6, -0.75, 1.15), menu, bevel=0))
+    for k in range(4):
+        parts.append(box((0.3, 0.01, 0.04), (-0.62, -0.765, 1.35 - k * 0.12), c["dark"], bevel=0))
+    parts.append(box((0.58, 0.03, 0.05), (-0.6, -0.75, 1.52), t, bevel=0))
+    for y in (-0.5, 0.1, 0.7):
+        for s in (-1, 1):
+            parts.append(box((0.22, 0.06, 0.015), (-1.0 + s * 0.07, y + 0.07, 0.01), t, rot=(0, 0, s * 0.7), bevel=0))
+    return {"DriveThru": join(parts, "DriveThru")}
+
+
+def scanner(c):
+    """The airport checkpoint: a walk-through arch and an x-ray belt with a bag inside."""
+    body = mat("ScannerBody", "#d8dde8", rough=0.5)
+    t = _trim()
+    parts = []
+    for s in (-1, 1):
+        parts.append(box((0.18, 0.4, 1.8), (-0.4 + s * 0.4, 0, 0.9), body, bevel=0.04))
+        parts.append(box((0.02, 0.3, 1.5), (-0.4 + s * 0.31, 0, 0.9), t, bevel=0))
+    parts.append(box((0.98, 0.4, 0.2), (-0.4, 0, 1.9), body, bevel=0.04))
+    parts.append(ball(0.06, (-0.4, -0.21, 1.9), mat("Ok", "#3df08a", emit=5)))
+    parts.append(box((1.6, 0.55, 0.5), (0.9, 0.0, 0.25), c["dark"], bevel=0.03))
+    parts.append(box((1.6, 0.5, 0.03), (0.9, 0.0, 0.52), c["rubber"], bevel=0))
+    parts.append(box((0.9, 0.6, 0.65), (0.9, 0.0, 0.85), body, bevel=0.05))
+    parts.append(box((0.8, 0.02, 0.12), (0.9, -0.31, 1.12), t, bevel=0))
+    for k in range(5):
+        parts.append(box((0.03, 0.5, 0.45), (0.5 + k * 0.1, 0, 0.78), c["black"], bevel=0))
+    parts.append(box((0.4, 0.3, 0.25), (1.5, 0, 0.66), mat("Bag", "#4a7bd0", rough=0.7), bevel=0.05))
+    parts.append(torus(0.08, 0.015, (1.5, 0, 0.82), c["black"], rot=(math.pi / 2, 0, 0)))
+    return {"Scanner": join(parts, "Scanner")}
+
+
+def library(c):
+    """The grand library: columns, a pediment, steps and glowing shelves inside."""
+    stone = mat("Marble", "#cfd3e0", rough=0.55)
+    t = _trim()
+    books = [mat("BookA", "#7c8cff"), mat("BookB", "#ff8a3d"), mat("BookC", "#22e39a")]
+    parts = []
+    for k in range(3):
+        parts.append(box((2.2 - k * 0.15, 1.6 - k * 0.15, 0.1), (0, 0, 0.05 + k * 0.1), stone, bevel=0.01))
+    parts.append(box((1.7, 1.0, 1.2), (0, 0.2, 0.9), mat("Hall", "#232a40", rough=0.7), bevel=0.02))
+    for i in range(6):
+        x = -0.8 + i * 0.32
+        parts.append(cyl(0.08, 1.2, (x, -0.5, 0.9), stone, verts=16))
+        parts.append(box((0.2, 0.2, 0.06), (x, -0.5, 1.52), stone, bevel=0.01))
+    parts.append(box((1.95, 1.4, 0.12), (0, 0.05, 1.6), stone, bevel=0.02))
+    parts.append(profile([(-1.0, 0), (1.0, 0), (0, 0.45)], 1.4, stone, bevel=0.02))
+    parts[-1].location = (0, 0.05, 1.66)
+    parts.append(box((1.9, 0.03, 0.05), (0, -0.66, 1.58), t, bevel=0))
+    parts.append(cyl(0.12, 0.03, (0, -0.66, 1.88), t, rot=(math.pi / 2, 0, 0), verts=20))
+    for row in range(3):
+        for k in range(10):
+            parts.append(box((0.08, 0.15, 0.22), (-0.6 + k * 0.13, -0.28, 0.5 + row * 0.33), books[(k + row) % 3], bevel=0.005))
+    return {"Library": join(parts, "Library")}
+
+
+def tube(c):
+    """The pneumatic tube: a glass loop between two stations, a capsule mid-flight."""
+    glass = mat("TubeGlass", "#bfe8ff", rough=0.05, emit=0.6, alpha=0.6)
+    t = _trim()
+    parts = []
+    for s in (-1, 1):
+        parts.append(box((0.5, 0.5, 0.9), (s * 0.85, 0, 0.45), c["dark"], bevel=0.04))
+        parts.append(box((0.4, 0.02, 0.1), (s * 0.85, -0.26, 0.75), t, bevel=0))
+        parts.append(cyl(0.16, 0.12, (s * 0.85, 0, 0.96), c["metal"], verts=24))
+    parts.append(torus(0.85, 0.13, (0, 0, 1.0), glass, rot=(math.pi / 2, 0, 0), maj=48, mino=16))
+    parts.append(torus(0.85, 0.02, (0, -0.13, 1.0), t, rot=(math.pi / 2, 0, 0), maj=48, mino=6))
+    cap = capsule(0.09, 0.18, (0.0, 0, 1.85), (0.2, 0, 1.83), mat("Capsule", "#22e39a", metal=0.4, emit=2))
+    parts.append(cap)
+    return {"Tube": join(parts, "Tube")}
+
+
+def conveyor(c):
+    """The baggage conveyor: a belt with rollers carrying three suitcases toward a chute."""
+    t = _trim()
+    cases = [mat("CaseA", "#ff8a3d", rough=0.6), mat("CaseB", "#4a7bd0", rough=0.6), mat("CaseC", "#c58bff", rough=0.6)]
+    parts = [box((2.2, 0.7, 0.4), (0, 0, 0.2), c["dark"], bevel=0.03)]
+    parts.append(box((2.2, 0.6, 0.03), (0, 0, 0.42), c["rubber"], bevel=0))
+    for s in (-1, 1):
+        parts.append(box((2.2, 0.04, 0.06), (0, s * 0.36, 0.42), t, bevel=0))
+    for k in range(9):
+        parts.append(cyl(0.04, 0.62, (-1.0 + k * 0.25, 0, 0.37), c["metal"], rot=(math.pi / 2, 0, 0), verts=12))
+    for k, x in enumerate((-0.7, 0.0, 0.65)):
+        h = 0.28 + 0.06 * k
+        parts.append(box((0.42, 0.28, h), (x, 0, 0.44 + h / 2), cases[k], bevel=0.04))
+        parts.append(torus(0.06, 0.012, (x, 0, 0.44 + h + 0.02), c["black"], rot=(math.pi / 2, 0, 0)))
+    parts.append(box((0.6, 0.8, 0.9), (1.35, 0, 0.45), c["dark"], bevel=0.04))
+    parts.append(box((0.5, 0.04, 0.4), (1.35, -0.41, 0.55), c["black"], bevel=0.02))
+    for k in range(4):
+        parts.append(box((0.04, 0.02, 0.36), (1.17 + k * 0.12, -0.43, 0.55), c["rubber"], bevel=0))
+    parts.append(box((0.52, 0.03, 0.06), (1.35, -0.42, 0.8), t, bevel=0))
+    return {"Conveyor": join(parts, "Conveyor")}
+
+
+def tollbooth(c):
+    """The toll plaza: three booths under one canopy with striped arms."""
+    t = _trim()
+    booth = mat("Booth", "#2a3148", rough=0.6)
+    stripe = mat("Stripe", "#ffd23e", rough=0.5)
+    parts = [box((2.4, 1.2, 0.1), (0, 0, 1.6), c["black"], bevel=0.03)]
+    parts.append(box((2.4, 0.04, 0.08), (0, -0.62, 1.6), t, bevel=0))
+    for i, x in enumerate((-0.8, 0.0, 0.8)):
+        parts.append(box((0.32, 0.5, 0.9), (x, 0, 0.45), booth, bevel=0.04))
+        parts.append(box((0.26, 0.03, 0.3), (x, -0.26, 0.65), c["glass"], bevel=0.01))
+        parts.append(cyl(0.05, 0.65, (x, 0, 1.25), c["dark"], verts=8))
+        parts.append(ball(0.05, (x, -0.27, 1.0), mat("Lamp" + str(i), "#3df08a" if i != 1 else "#ff5c6e", emit=6)))
+        for k in range(4):
+            parts.append(box((0.12, 0.05, 0.05), (x + 0.24 + k * 0.12, -0.3, 0.55), stripe if k % 2 == 0 else c["white"], bevel=0))
+    return {"TollBooth": join(parts, "TollBooth")}
+
+
+def mission(c):
+    """Mission control: a tower with a glass cab and a radar dish on top, screens glowing."""
+    t = _trim()
+    body = mat("TowerBody", "#2a3148", rough=0.55)
+    parts = [cyl(0.35, 1.5, (0, 0, 0.75), body, verts=24, r2=0.28)]
+    parts.append(cyl(0.6, 0.45, (0, 0, 1.7), c["glass"], verts=12))
+    parts.append(cyl(0.62, 0.04, (0, 0, 1.5), t, verts=12))
+    parts.append(cyl(0.66, 0.08, (0, 0, 1.96), c["black"], verts=12))
+    parts.append(cyl(0.04, 0.35, (0, 0, 2.15), c["metal"], verts=8))
+    dish = lathe([(0.0, 0.0), (0.1, 0.01), (0.3, 0.07), (0.42, 0.16), (0.4, 0.17), (0.28, 0.09), (0.0, 0.03)], c["white"])
+    dish.location = (0, 0, 2.3)
+    dish.rotation_euler = (0.6, 0, 0)
+    parts.append(dish)
+    parts.append(ball(0.04, (0, -0.15, 2.55), t))
+    parts.append(box((1.3, 0.8, 0.5), (0.9, 0.3, 0.25), c["dark"], bevel=0.04))
+    for k in range(3):
+        parts.append(box((0.3, 0.03, 0.22), (0.55 + k * 0.35, -0.11, 0.3), t, bevel=0.01))
+    return {"Mission": join(parts, "Mission")}
+
+
+def city(c):
+    """The growing city: a cluster of towers of rising heights with lit windows."""
+    t = _trim()
+    win = mat("CityWin", "#ffe9a8", emit=2.5)
+    body = mat("CityBody", "#232a40", rough=0.6)
+    parts = []
+    spots = [(-0.7, 0.3, 0.6), (-0.2, -0.3, 1.0), (0.35, 0.25, 1.5), (0.8, -0.35, 2.1), (-0.75, -0.5, 0.35)]
+    for x, y, h in spots:
+        parts.append(box((0.42, 0.42, h), (x, y, h / 2), body, bevel=0.02))
+        parts.append(box((0.44, 0.44, 0.04), (x, y, h + 0.02), t, bevel=0))
+        _windows(parts, x - 0.18, x + 0.18, y - 0.215, 0.1, h - 0.1, 2, max(1, int(h / 0.25)), win, w=0.1, h=0.1)
+    parts.append(cyl(0.015, 0.5, (0.8, -0.35, 2.35), c["metal"], verts=6))
+    parts.append(ball(0.05, (0.8, -0.35, 2.62), mat("Aviation", "#ff5c6e", emit=6)))
+    return {"City": join(parts, "City")}
+
+
+def powerstrip(c):
+    """The universal power strip: one strip, many sockets, plugs of different shapes plugged in."""
+    t = _trim()
+    shell = mat("StripShell", "#f4f5f8", rough=0.45)
+    parts = [box((2.0, 0.6, 0.25), (0, 0, 0.125), shell, bevel=0.08, seg=3)]
+    parts.append(box((1.9, 0.04, 0.05), (0, -0.31, 0.12), t, bevel=0))
+    for i in range(5):
+        x = -0.75 + i * 0.37
+        parts.append(cyl(0.13, 0.02, (x, 0, 0.255), c["dark"], verts=24))
+        if i in (0, 2, 3):
+            col = [mat("PlugA", "#ffa3f5"), None, mat("PlugB", "#3ee6ff"), mat("PlugC", "#ffd23e")][min(i, 3)]
+            parts.append(box((0.22, 0.22, 0.28), (x, 0, 0.4), col, bevel=0.04))
+            parts.append(cyl(0.035, 0.7, (x, 0.42, 0.33), c["black"], rot=(1.3, 0, 0), verts=8))
+    parts.append(box((0.22, 0.14, 0.08), (0.92, 0, 0.29), mat("Switch", "#ff5c6e", emit=2), bevel=0.02))
+    parts.append(cyl(0.04, 0.7, (-1.25, 0.1, 0.1), c["black"], rot=(0, math.pi / 2, 0), verts=8))
+    return {"PowerStrip": join(parts, "PowerStrip")}
+
+
 MODELS = {
     "person": person,
     "chef": chef,
@@ -604,6 +817,16 @@ MODELS = {
     "bottle": bottle,
     "lockers": lockers,
     "press": press,
+    "diner": diner,
+    "drivethru": drivethru,
+    "scanner": scanner,
+    "library": library,
+    "tube": tube,
+    "conveyor": conveyor,
+    "tollbooth": tollbooth,
+    "mission": mission,
+    "city": city,
+    "powerstrip": powerstrip,
 }
 
 
