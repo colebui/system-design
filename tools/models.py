@@ -534,6 +534,63 @@ def bottle(c):
     return {"Bottle": join(parts, "Bottle")}
 
 
+def lockers(c):
+    """Key-value store: a wall of numbered lockers 4 wide x 3 tall (each door a key). 3.2 x 0.6 x 2.6."""
+    steel = mat("LockerSteel", "#2b3550", metal=0.7, rough=0.35)
+    door = mat("LockerDoor", "#1db954", metal=0.4, rough=0.4)
+    plate = mat("Plate", "#e8f1ff", emit=1.5)
+    glow = mat("LockerGlow", "#1db954", emit=5)
+    parts = [box((3.4, 0.6, 2.7), (0, 0.05, 1.35), steel, bevel=0.04)]
+    cols, rows = 6, 4
+    w, h = 0.5, 0.58
+    for i in range(cols):
+        for j in range(rows):
+            x = -1.35 + i * 0.54
+            z = 0.35 + j * 0.62
+            if (i, j) == (4, 2):
+                # the open locker: dark inside, door swung out, a glowing summary card inside
+                parts.append(box((w, 0.04, h), (x, -0.26, z), c["black"], bevel=0.0))
+                parts.append(box((w * 0.96, 0.03, h * 0.96), (x - w / 2 - 0.02, -0.27 - w / 2, z), door, rot=(0, 0, math.pi / 2), bevel=0.01))
+                parts.append(box((0.32, 0.02, 0.4), (x, -0.22, z), glow, bevel=0.01))
+                continue
+            parts.append(box((w, 0.04, h), (x, -0.27, z), door, bevel=0.012))
+            for k in range(3):
+                parts.append(box((0.28, 0.012, 0.018), (x, -0.295, z + 0.17 - k * 0.04), c["dark"], bevel=0.0))
+            parts.append(box((0.16, 0.012, 0.07), (x, -0.295, z - 0.05), plate, bevel=0.004))
+            parts.append(cyl(0.022, 0.03, (x + 0.18, -0.3, z - 0.12), c["metal"], rot=(math.pi / 2, 0, 0), verts=12))
+    parts.append(box((3.5, 0.7, 0.12), (0, 0.05, 2.76), c["dark"], bevel=0.03))
+    return {"Lockers": join(parts, "Lockers")}
+
+
+def press(c):
+    """The year-end batch job: a hopper funnel on a big crunching machine with gears and an output chute."""
+    body = mat("PressBody", "#3a2a5a", metal=0.6, rough=0.35)
+    trim = mat("PressTrim", "#1db954", emit=3)
+    warn = mat("Warn", "#ffd23e", rough=0.5)
+    parts = [box((2.0, 1.6, 1.6), (0, 0, 0.8), body, bevel=0.06, seg=3)]
+    parts.append(lathe([(0.25, 1.6), (0.28, 1.62), (0.9, 2.4), (0.95, 2.5), (0.88, 2.5), (0.25, 1.68)], c["metal"]))
+    for s in (-1, 1):
+        g = torus(0.38, 0.07, (s * 1.02, 0, 1.0), c["dark"], rot=(0, math.pi / 2, 0), maj=24, mino=8)
+        teeth = [box((0.12, 0.1, 0.1), (s * 1.02, math.cos(k / 10 * math.tau) * 0.46, 1.0 + math.sin(k / 10 * math.tau) * 0.46), c["dark"], rot=(k / 10 * math.tau, 0, 0), bevel=0.01) for k in range(10)]
+        parts += [g] + teeth
+        parts.append(cyl(0.12, 0.08, (s * 1.06, 0, 1.0), warn, rot=(0, math.pi / 2, 0), verts=16))
+    parts.append(box((1.7, 0.04, 0.08), (0, -0.81, 1.35), trim, bevel=0))
+    parts.append(box((1.7, 0.04, 0.08), (0, -0.81, 0.25), trim, bevel=0))
+    for k in range(7):
+        parts.append(box((0.12, 0.03, 0.25), (-0.66 + k * 0.22, -0.81, 0.1), warn if k % 2 else c["black"], bevel=0))
+    parts.append(box((0.9, 0.05, 0.55), (0, -0.82, 0.8), c["black"], bevel=0.04))
+    parts.append(box((0.7, 0.02, 0.06), (0, -0.85, 0.85), trim, bevel=0))
+    parts.append(box((0.4, 0.02, 0.06), (-0.15, -0.85, 0.72), trim, bevel=0))
+    chute = box((0.8, 1.0, 0.12), (0, 1.2, 0.45), c["metal"], rot=(-0.45, 0, 0), bevel=0.02)
+    parts.append(chute)
+    for x in (-0.8, 0.8):
+        for y in (-0.6, 0.6):
+            parts.append(box((0.25, 0.25, 0.08), (x, y, 0.04), c["rubber"], bevel=0.02))
+    parts.append(cyl(0.08, 0.5, (0.6, 0.4, 1.85), c["dark"]))
+    parts.append(ball(0.1, (0.6, 0.4, 2.15), mat("Beacon", "#ff5c6e", emit=6)))
+    return {"Press": join(parts, "Press")}
+
+
 MODELS = {
     "person": person,
     "chef": chef,
@@ -545,6 +602,8 @@ MODELS = {
     "container": container,
     "castle": castle,
     "bottle": bottle,
+    "lockers": lockers,
+    "press": press,
 }
 
 

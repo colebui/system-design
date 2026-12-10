@@ -254,7 +254,7 @@ export function Model({
   return <primitive object={root} position={position} rotation={rotation} scale={scale} />
 }
 
-export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle']
+export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle', 'lockers', 'press']
 MODELS.forEach((n) => useGLTF.preload(`/models/${n}.glb`))
 
 /** A little person (Blender model), shirt colored by `color`. */
@@ -356,3 +356,42 @@ export function useToggle(init = false) {
   const [v, set] = useState(init)
   return [v, () => set((x) => !x)] as const
 }
+
+/** Grows in when the level reaches `from`, shrinks away after `to`. */
+export function Appear({ from, to = 99, children, position }: { from: number; to?: number; children: ReactNode; position?: V3 }) {
+  const { level } = useStation()
+  const ref = useRef<THREE.Group>(null)
+  const on = level >= from && level <= to
+  useFrame((_, dt) => {
+    const g = ref.current
+    if (!g) return
+    const s = THREE.MathUtils.damp(g.scale.x, on ? 1 : 0.001, 7, dt)
+    g.scale.setScalar(s)
+    g.visible = s > 0.01
+  })
+  return (
+    <group ref={ref} position={position} scale={0.001}>
+      {children}
+    </group>
+  )
+}
+
+/** Slides to a level-dependent position. */
+export function Slide({ at, children }: { at: (level: number) => V3; children: ReactNode }) {
+  const { level } = useStation()
+  const ref = useRef<THREE.Group>(null)
+  const target = at(level)
+  useFrame((_, dt) => {
+    const g = ref.current
+    if (!g) return
+    g.position.x = THREE.MathUtils.damp(g.position.x, target[0], 4, dt)
+    g.position.y = THREE.MathUtils.damp(g.position.y, target[1], 4, dt)
+    g.position.z = THREE.MathUtils.damp(g.position.z, target[2], 4, dt)
+  })
+  return (
+    <group ref={ref} position={target}>
+      {children}
+    </group>
+  )
+}
+

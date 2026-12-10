@@ -17,6 +17,7 @@ const scenes: Record<string, LazyExoticComponent<ComponentType>> = {
   architecture: lazy(() => import('./scenes/ArchitectureScene')),
   observability: lazy(() => import('./scenes/ObservabilityScene')),
   scaling: lazy(() => import('./scenes/ScalingScene')),
+  wrapped: lazy(() => import('./scenes/WrappedScene')),
   mcp: lazy(() => import('./scenes/McpScene')),
 }
 
@@ -178,7 +179,7 @@ function StationView({ station, index }: { station: Station; index: number }) {
                 </button>
               </div>
               <div className="level-name">
-                Level {level}: {levels[level - 1]}
+                {station.stepWord ?? 'Level'} {level}: {levels[level - 1]}
               </div>
             </div>
           )}

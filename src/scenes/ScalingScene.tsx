@@ -1,48 +1,9 @@
-import { useMemo, useRef, type ReactNode } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useMemo } from 'react'
 import * as THREE from 'three'
-import { Block, Glow, Hotspot, Model, PathMover, Person, Platform, Sign, Spin, useStation } from '../three/kit'
+import { Appear, Block, Glow, Hotspot, Model, PathMover, Person, Platform, Sign, Slide, Spin, useStation } from '../three/kit'
 
 const A = '#8cff5a'
 type V3 = [number, number, number]
-
-/** Grows in when the level reaches `from`, shrinks away after `to`. */
-function Appear({ from, to = 99, children, position }: { from: number; to?: number; children: ReactNode; position?: V3 }) {
-  const { level } = useStation()
-  const ref = useRef<THREE.Group>(null)
-  const on = level >= from && level <= to
-  useFrame((_, dt) => {
-    const g = ref.current
-    if (!g) return
-    const s = THREE.MathUtils.damp(g.scale.x, on ? 1 : 0.001, 7, dt)
-    g.scale.setScalar(s)
-    g.visible = s > 0.01
-  })
-  return (
-    <group ref={ref} position={position} scale={0.001}>
-      {children}
-    </group>
-  )
-}
-
-/** Slides to a level-dependent position. */
-function Slide({ at, children }: { at: (level: number) => V3; children: ReactNode }) {
-  const { level } = useStation()
-  const ref = useRef<THREE.Group>(null)
-  const target = at(level)
-  useFrame((_, dt) => {
-    const g = ref.current
-    if (!g) return
-    g.position.x = THREE.MathUtils.damp(g.position.x, target[0], 4, dt)
-    g.position.y = THREE.MathUtils.damp(g.position.y, target[1], 4, dt)
-    g.position.z = THREE.MathUtils.damp(g.position.z, target[2], 4, dt)
-  })
-  return (
-    <group ref={ref} position={target}>
-      {children}
-    </group>
-  )
-}
 
 function Db({ color = '#7c8cff', label }: { color?: string; label?: string }) {
   return (
