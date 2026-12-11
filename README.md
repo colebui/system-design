@@ -1,5 +1,7 @@
 # Backend City: system design in 3D
 
+Live: https://colebui.github.io/system-design/ (deployed by `.github/workflows/pages.yml` on every push to `main`).
+
 A website that teaches backend system design by following one chat message through twelve stops. Each stop is a 3D metaphor scene: hover anything with a glowing diamond to see what it is, click it to open the lesson.
 
 Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-transcript.md](docs/reel-transcript.md)), plus two bonus stops (Auth and MCP).
