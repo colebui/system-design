@@ -223,7 +223,7 @@ export function Model({
   scale?: number | V3
   animate?: (root: THREE.Object3D, t: number) => void
 }) {
-  const { scene } = useGLTF(`/models/${name}.glb`)
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/${name}.glb`)
   const root = useMemo(() => {
     const c = scene.clone(true)
     c.traverse((o) => {
@@ -255,7 +255,7 @@ export function Model({
 }
 
 export const MODELS = ['person', 'chef', 'car', 'rack', 'robot', 'worker', 'ship', 'container', 'castle', 'bottle', 'lockers', 'press', 'diner', 'drivethru', 'scanner', 'library', 'tube', 'conveyor', 'tollbooth', 'mission', 'city', 'powerstrip']
-MODELS.forEach((n) => useGLTF.preload(`/models/${n}.glb`))
+MODELS.forEach((n) => useGLTF.preload(`${import.meta.env.BASE_URL}models/${n}.glb`))
 
 /** A little person (Blender model), shirt colored by `color`. */
 export function Person({ color = '#9fb4d9', position = [0, 0, 0], scale = 1, hat }: { color?: string; position?: V3; scale?: number; hat?: ReactNode }) {
