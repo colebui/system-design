@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 build/
+
+# reel transcripts are the creators' words: kept locally, never published
+private/

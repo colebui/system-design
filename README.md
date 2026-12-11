@@ -4,7 +4,7 @@ Live: https://colebui.github.io/system-design/ (deployed by `.github/workflows/p
 
 A website that teaches backend system design by following one chat message through twelve stops. Each stop is a 3D metaphor scene: hover anything with a glowing diamond to see what it is, click it to open the lesson.
 
-Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-transcript.md](docs/reel-transcript.md)), plus two bonus stops (Auth and MCP).
+Built from the reel "Backend Engineering 101", plus two bonus stops (Auth and MCP).
 
 | Stop | Concept | Scene |
 | --- | --- | --- |
@@ -19,8 +19,8 @@ Built from the reel "Backend Engineering 101" (raw transcript in [docs/reel-tran
 | 08 | Containers | The Shipping Port (container = Docker, crane = Kubernetes, manifest = desired state) |
 | 09 | Architecture | Castle vs Village (monolith vs microservices, roads = network calls) |
 | 10 | Observability | Mission Control (gauges = metrics, printer = logs, beam = traces, siren = alerts) |
-| + | 7 Levels of Scale | The Growing City: one scene that grows level by level, from one server to a separate database, load balancer, cache, queue, CDN, then replicas and shards ([second reel](docs/reel-7-levels-transcript.md)) |
-| + | Design Spotify Wrapped | The Year-in-Music Factory: a case study in seven steps (requirements, play events, Kafka to a data lake, the year-end batch that fails, daily rollups, a key-value locker wall keyed by user, launch-day pre-scaling and load tests) ([third reel](docs/reel-spotify-wrapped-transcript.md)) |
+| + | 7 Levels of Scale | The Growing City: one scene that grows level by level, from one server to a separate database, load balancer, cache, queue, CDN, then replicas and shards (from a second reel) |
+| + | Design Spotify Wrapped | The Year-in-Music Factory: a case study in seven steps (requirements, play events, Kafka to a data lake, the year-end batch that fails, daily rollups, a key-value locker wall keyed by user, launch-day pre-scaling and load tests) (from a third reel) |
 | + | MCP | The Universal Power Strip (robot = host, plug = client, sockets = servers) |
 
 ## Run

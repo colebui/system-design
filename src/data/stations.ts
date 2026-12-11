@@ -1,5 +1,5 @@
 // Every station of the site: its 3D metaphor, its hotspots and what each one teaches.
-// Stops 01-10 follow the reel "Backend Engineering 101" (docs/reel-transcript.md).
+// Stops 01-10 follow the reel "Backend Engineering 101".
 // Auth and MCP are bonus stops.
 
 export type Hotspot = {
